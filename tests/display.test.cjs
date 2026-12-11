@@ -57,6 +57,8 @@ test('daily plan pie groups filled hourly cells for the selected date', () => {
   renderPlanner();`);
   assert.equal(pie.hidden, false);
   assert.match(pie.style.background, /^conic-gradient/);
+  assert.match(pie.innerHTML, /title="Writing &lt;draft&gt;">Writing &lt;draft&gt;/);
+  assert.match(pie.innerHTML, /title="Email">Email/);
   assert.match(legend.innerHTML, /Writing &lt;draft&gt;.*2h.*67%/);
   assert.match(legend.innerHTML, /Email.*1h.*33%/);
   assert.doesNotMatch(legend.innerHTML, /Review/);
@@ -64,6 +66,7 @@ test('daily plan pie groups filled hourly cells for the selected date', () => {
   app.run("delete plans['2026-01-05'][8]; renderPlanner()");
   assert.match(legend.innerHTML, /2h.*100%/);
   assert.match(pie.style.background, /^#[0-9a-f]{6}$/);
+  assert.match(pie.innerHTML, /left:50%;top:50%/);
 
   app.run("planDate.value = '2026-01-06'; renderPlanner()");
   assert.match(legend.innerHTML, /Review.*1h.*100%/);

@@ -281,15 +281,27 @@ function renderPlanChart(day) {
 
   const palette = ['#58d69c', '#75b9ff', '#f7b969', '#be9dff', '#ff8796', '#62d6dc', '#e4d477', '#f1a1da'];
   const stops = [];
+  const labels = [];
   let elapsed = 0;
   legend.innerHTML = slices.map(({name, hours}, index) => {
     const color = palette[index % palette.length];
-    const start = elapsed / total * 100;
+    const start = elapsed / total;
+    const fraction = hours / total;
     elapsed += hours;
-    stops.push(`${color} ${start}% ${elapsed / total * 100}%`);
-    const share = Math.round(hours / total * 100);
-    return `<div class="task-legend-row"><span class="task-swatch" style="background:${color}" aria-hidden="true"></span><span class="task-name">${escapeHtml(name)}</span><strong>${hours}h</strong><span class="task-share">${share}%</span></div>`;
+    stops.push(`${color} ${start * 100}% ${elapsed / total * 100}%`);
+
+    const angle = (start + fraction / 2) * 2 * Math.PI - Math.PI / 2;
+    const radius = slices.length === 1 ? 0 : fraction < 0.12 ? 38 : 29;
+    const x = 50 + radius * Math.cos(angle);
+    const y = 50 + radius * Math.sin(angle);
+    const width = slices.length === 1 ? 78 : Math.min(38, radius * Math.sin(Math.PI * fraction) * 2, 2 * Math.min(x, 100 - x) - 4);
+    const task = escapeHtml(name);
+    labels.push(`<span class="task-pie-label" style="left:${x}%;top:${y}%;max-width:${width}%" title="${task}">${task}</span>`);
+
+    const share = Math.round(fraction * 100);
+    return `<div class="task-legend-row"><span class="task-swatch" style="background:${color}" aria-hidden="true"></span><span class="task-name">${task}</span><strong>${hours}h</strong><span class="task-share">${share}%</span></div>`;
   }).join('');
+  pie.innerHTML = labels.join('');
   pie.style.background = total === 0 ? '' : slices.length === 1 ? palette[0] : `conic-gradient(${stops.join(', ')})`;
 }
 
