@@ -36,6 +36,14 @@
               <tr id="plan-tasks"><th scope="row">Task</th></tr>
             </tbody></table>
           </div>
+          <section class="plan-chart" aria-labelledby="plan-chart-title">
+            <h3 id="plan-chart-title">Hourly task breakdown</h3>
+            <p id="plan-chart-empty" class="dashboard-empty">No tasks entered for this date.</p>
+            <div class="plan-chart-detail">
+              <div id="task-pie" class="task-pie" aria-hidden="true" hidden></div>
+              <div id="plan-chart-legend" class="task-legend" hidden></div>
+            </div>
+          </section>
           <datalist id="task-categories"></datalist>
           <details class="planner-categories"><summary>Configure task categories</summary>
             <form id="category-form"><label for="category-name">New category</label><input id="category-name" maxlength="80" placeholder="e.g. Study" required /><button type="submit">Add</button></form>
@@ -65,7 +73,6 @@
             </div>
             <div class="dashboard-detail">
               <div id="week-chart" class="week-chart" aria-label="Daily time totals" hidden></div>
-              <div id="task-pie" class="task-pie" aria-hidden="true" hidden></div>
               <div id="dashboard-breakdown" class="dashboard-breakdown"></div>
             </div>
           </div>

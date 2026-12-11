@@ -94,36 +94,8 @@ function renderDashboard(force = false) {
     const label = new Intl.DateTimeFormat('en-US',{timeZone: SplitboardReporting.zone,weekday:'short'}).format(new Date(day.start));
     return `<div class="day-column"><span class="day-value">${dashboardTime(day.time)}</span><div class="day-track"><span style="height:${day.time / max * 100}%"></span></div><span>${label}</span></div>`;
   }).join('') : '';
-  const breakdown = document.querySelector('#dashboard-breakdown');
-  const pie = document.querySelector('#task-pie');
-  const showPie = dashboardView === 'day' && summary.total > 0;
-  pie.hidden = !showPie;
-  breakdown.classList.toggle('task-legend', showPie);
-  if (showPie) {
-    const palette = ['#58d69c', '#75b9ff', '#f7b969', '#be9dff', '#ff8796', '#62d6dc', '#e4d477', '#f1a1da'];
-    let elapsed = 0;
-    const slices = summary.rows.map((row, index) => {
-      const start = elapsed / summary.total * 100;
-      elapsed += row.time;
-      return {
-        color: palette[index % palette.length],
-        start,
-        end: elapsed / summary.total * 100,
-        share: row.time / summary.total * 100
-      };
-    });
-    const stops = slices.map(({color, start, end}) => `${color} ${start}% ${end}%`);
-    pie.style.background = slices.length === 1 ? slices[0].color : `conic-gradient(${stops.join(', ')})`;
-    breakdown.innerHTML = summary.rows.map((row, index) => {
-      const {color, share} = slices[index];
-      const percentage = share < 0.5 ? '&lt;1%' : `${Math.round(share)}%`;
-      const name = escapeHtml(timers.find(timer => timer.id === row.id)?.name || row.name || 'Untitled stopwatch');
-      return `<div class="task-legend-row"><span class="task-swatch" style="background:${color}" aria-hidden="true"></span><span class="task-name">${name}</span><strong>${dashboardTime(row.time)}</strong><span class="task-share">${percentage}</span></div>`;
-    }).join('');
-  } else {
-    const maximum = Math.max(1, ...summary.rows.map(row => row.time));
-    breakdown.innerHTML = summary.rows.length ? summary.rows.map(row => `<div class="breakdown-row"><div><span>${escapeHtml(timers.find(timer => timer.id === row.id)?.name || row.name || 'Untitled stopwatch')}</span><strong>${dashboardTime(row.time)}</strong></div><div class="breakdown-track"><span style="width:${row.time / maximum * 100}%"></span></div></div>`).join('') : '<p class="dashboard-empty">No time logged in this period. Start a stopwatch below to begin.</p>';
-  }
+  const maximum = Math.max(1, ...summary.rows.map(row => row.time));
+  document.querySelector('#dashboard-breakdown').innerHTML = summary.rows.length ? summary.rows.map(row => `<div class="breakdown-row"><div><span>${escapeHtml(timers.find(timer => timer.id === row.id)?.name || row.name || 'Untitled stopwatch')}</span><strong>${dashboardTime(row.time)}</strong></div><div class="breakdown-track"><span style="width:${row.time / maximum * 100}%"></span></div></div>`).join('') : '<p class="dashboard-empty">No time logged in this period. Start a stopwatch below to begin.</p>';
   const undated = document.querySelector('#undated-time');
   undated.hidden = !summary.undated;
   undated.textContent = `${dashboardTime(summary.undated)} from earlier stopwatch use has no date history and is excluded from day and week totals.`;
@@ -287,9 +259,45 @@ for (let hour = 6; hour < 24; hour++) {
   });
   cell.append(input); document.querySelector('#plan-tasks').append(cell);
 }
+function renderPlanChart(day) {
+  const tasks = new Map();
+  for (const entry of Object.values(day)) {
+    const name = entry.trim();
+    if (!name) continue;
+    const key = name.toLowerCase();
+    const task = tasks.get(key);
+    if (task) task.hours++;
+    else tasks.set(key, {name, hours: 1});
+  }
+
+  const slices = [...tasks.values()].sort((a, b) => b.hours - a.hours || a.name.localeCompare(b.name));
+  const total = slices.reduce((sum, task) => sum + task.hours, 0);
+  const pie = document.querySelector('#task-pie');
+  const legend = document.querySelector('#plan-chart-legend');
+  const empty = document.querySelector('#plan-chart-empty');
+  pie.hidden = total === 0;
+  legend.hidden = total === 0;
+  empty.hidden = total > 0;
+
+  const palette = ['#58d69c', '#75b9ff', '#f7b969', '#be9dff', '#ff8796', '#62d6dc', '#e4d477', '#f1a1da'];
+  const stops = [];
+  let elapsed = 0;
+  legend.innerHTML = slices.map(({name, hours}, index) => {
+    const color = palette[index % palette.length];
+    const start = elapsed / total * 100;
+    elapsed += hours;
+    stops.push(`${color} ${start}% ${elapsed / total * 100}%`);
+    const share = Math.round(hours / total * 100);
+    return `<div class="task-legend-row"><span class="task-swatch" style="background:${color}" aria-hidden="true"></span><span class="task-name">${escapeHtml(name)}</span><strong>${hours}h</strong><span class="task-share">${share}%</span></div>`;
+  }).join('');
+  pie.style.background = total === 0 ? '' : slices.length === 1 ? palette[0] : `conic-gradient(${stops.join(', ')})`;
+}
+
 function renderPlanner() {
+  const day = plans[planDate.value] || {};
+  renderPlanChart(day);
   document.querySelectorAll('#plan-tasks input').forEach(input => {
-    if (document.activeElement !== input) input.value = plans[planDate.value]?.[input.dataset.hour] || '';
+    if (document.activeElement !== input) input.value = day[input.dataset.hour] || '';
     input.title = input.value;
   });
   document.querySelector('#task-categories').replaceChildren(...taskCategories.map(value => {
@@ -304,7 +312,8 @@ function renderPlanner() {
     chip.append(remove); return chip;
   }));
 }
-planDate.addEventListener('change', () => { if (planDate.value) renderPlanner(); });
+planDate.addEventListener('change', renderPlanner);
+renderPlanner();
 document.querySelector('#category-form').addEventListener('submit', event => {
   event.preventDefault();
   const input = document.querySelector('#category-name');

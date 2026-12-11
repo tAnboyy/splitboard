@@ -122,9 +122,13 @@ button:disabled { cursor: not-allowed; opacity: .45; }
 .dashboard-active { color: var(--green); font-size: 12px; }
 .dashboard-breakdown { max-height: 230px; overflow: auto; }
 
-.task-pie { width: min(100%, 170px); aspect-ratio: 1; margin: 0 auto 20px; border-radius: 50%; }
+.plan-chart { margin-top: 18px; }
+.plan-chart h3 { font-size: 13px; margin: 0 0 10px; }
+.plan-chart-detail { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 24px; }
+.task-pie { width: min(100%, 170px); aspect-ratio: 1; flex: 0 0 auto; border-radius: 50%; }
 .task-pie[hidden] { display: none; }
-.task-legend { display: grid; gap: 10px; }
+.task-legend { display: grid; gap: 10px; flex: 1 1 220px; min-width: 0; max-width: 480px; }
+.task-legend[hidden] { display: none; }
 .task-legend-row { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto 4ch; align-items: baseline; gap: 9px; font-size: 12px; }
 .task-swatch { align-self: center; width: 9px; height: 9px; border-radius: 50%; }
 .task-name { overflow-wrap: anywhere; }

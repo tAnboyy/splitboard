@@ -42,29 +42,33 @@ test('time format rolls minutes into hours without wrapping after 24 hours', () 
   }
 });
 
-test('daily pie reflects tracked time and stays out of weekly and empty views', () => {
+
+test('daily plan pie groups filled hourly cells for the selected date', () => {
   const app = display();
-  const start = Date.parse('2026-01-05T15:00:00Z');
-  const hour = 3600000;
   const pie = app.select('#task-pie');
-  const legend = app.select('#dashboard-breakdown');
+  const legend = app.select('#plan-chart-legend');
   assert.equal(pie.hidden, true);
 
-  app.run(`history = [
-    { timerId: 'writing', name: 'Writing <draft>', start: ${start}, end: ${start + 2 * hour} },
-    { timerId: 'email', name: 'Email', start: ${start + 2 * hour}, end: ${start + 3 * hour} }
-  ]`);
-  app.tick(start + 3 * hour);
+  app.run(`plans = {
+    '2026-01-05': {6:'Writing <draft>', 7:'writing <draft>', 8:'Email', 9:'  '},
+    '2026-01-06': {6:'Review'}
+  };
+  planDate.value = '2026-01-05';
+  renderPlanner();`);
   assert.equal(pie.hidden, false);
-  assert.match(pie.style.background, /^conic-gradient\(.*66\.66.*100%\)$/);
-  assert.match(legend.innerHTML, /Writing &lt;draft&gt;.*02:00:00.*67%/);
-  assert.match(legend.innerHTML, /Email.*01:00:00.*33%/);
+  assert.match(pie.style.background, /^conic-gradient/);
+  assert.match(legend.innerHTML, /Writing &lt;draft&gt;.*2h.*67%/);
+  assert.match(legend.innerHTML, /Email.*1h.*33%/);
+  assert.doesNotMatch(legend.innerHTML, /Review/);
 
-  app.run("history.pop(); renderDashboard(true)");
-  assert.match(legend.innerHTML, /100%/);
+  app.run("delete plans['2026-01-05'][8]; renderPlanner()");
+  assert.match(legend.innerHTML, /2h.*100%/);
   assert.match(pie.style.background, /^#[0-9a-f]{6}$/);
 
-  app.run("dashboardView = 'week'; renderDashboard(true)");
+  app.run("planDate.value = '2026-01-06'; renderPlanner()");
+  assert.match(legend.innerHTML, /Review.*1h.*100%/);
+  app.run("planDate.value = '2026-01-07'; renderPlanner()");
   assert.equal(pie.hidden, true);
-  assert.match(legend.innerHTML, /breakdown-track/);
+  assert.equal(legend.hidden, true);
+  assert.equal(app.select('#plan-chart-empty').hidden, false);
 });
