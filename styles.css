@@ -122,7 +122,10 @@ button:disabled { cursor: not-allowed; opacity: .45; }
 .dashboard-active { color: var(--green); font-size: 12px; }
 .dashboard-breakdown { max-height: 230px; overflow: auto; }
 
-.plan-chart { margin-top: 18px; }
+.plan-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.plan-chart { margin-top: 18px; min-width: 0; }
+.plan-chart-range { color: var(--muted); font-size: 11px; margin: 0 0 12px; }
+@media (max-width: 900px) { .plan-charts { grid-template-columns: minmax(0, 1fr); } }
 .plan-chart h3 { font-size: 13px; margin: 0 0 10px; }
 .plan-chart-detail { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 24px; }
 .task-pie { position: relative; width: min(100%, 190px); aspect-ratio: 1; flex: 0 0 auto; border-radius: 50%; }

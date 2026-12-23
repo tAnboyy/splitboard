@@ -259,7 +259,7 @@ for (let hour = 6; hour < 24; hour++) {
   });
   cell.append(input); document.querySelector('#plan-tasks').append(cell);
 }
-function renderPlanChart(day) {
+function renderPlanChart(day, prefix = 'plan') {
   const tasks = new Map();
   for (const entry of Object.values(day)) {
     const name = entry.trim();
@@ -272,9 +272,9 @@ function renderPlanChart(day) {
 
   const slices = [...tasks.values()].sort((a, b) => b.hours - a.hours || a.name.localeCompare(b.name));
   const total = slices.reduce((sum, task) => sum + task.hours, 0);
-  const pie = document.querySelector('#task-pie');
-  const legend = document.querySelector('#plan-chart-legend');
-  const empty = document.querySelector('#plan-chart-empty');
+  const pie = document.querySelector(prefix === 'plan' ? '#task-pie' : '#week-task-pie');
+  const legend = document.querySelector(`#${prefix}-chart-legend`);
+  const empty = document.querySelector(`#${prefix}-chart-empty`);
   pie.hidden = total === 0;
   legend.hidden = total === 0;
   empty.hidden = total > 0;
@@ -308,6 +308,20 @@ function renderPlanChart(day) {
 function renderPlanner() {
   const day = plans[planDate.value] || {};
   renderPlanChart(day);
+  const selected = planDate.value;
+  if (selected && !Number.isNaN(Date.parse(selected + 'T12:00:00Z'))) {
+    const weekday = new Date(selected + 'T12:00:00Z').getUTCDay();
+    const first = SplitboardReporting.shift(selected, -((weekday + 6) % 7));
+    const last = SplitboardReporting.shift(first, 6);
+    const entries = Array.from({length: 7}, (_, index) =>
+      Object.values(plans[SplitboardReporting.shift(first, index)] || {})
+    ).flat();
+    renderPlanChart(entries, 'week');
+    document.querySelector('#week-chart-range').textContent = `${first} – ${last} · Monday–Sunday`;
+  } else {
+    renderPlanChart([], 'week');
+    document.querySelector('#week-chart-range').textContent = 'Select a date to choose a week.';
+  }
   document.querySelectorAll('#plan-tasks input').forEach(input => {
     if (document.activeElement !== input) input.value = day[input.dataset.hour] || '';
     input.title = input.value;

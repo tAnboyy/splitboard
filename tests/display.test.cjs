@@ -75,3 +75,31 @@ test('daily plan pie groups filled hourly cells for the selected date', () => {
   assert.equal(legend.hidden, true);
   assert.equal(app.select('#plan-chart-empty').hidden, false);
 });
+
+
+test('weekly plan chart totals Monday through Sunday and follows the selected date', () => {
+  const app = display();
+  app.run(`plans = {
+    '2025-12-28': {6:'Outside'},
+    '2025-12-29': {6:'Study <topic>', 7:'  '},
+    '2026-01-01': {6:' study <topic> ', 7:'Email'},
+    '2026-01-04': {6:'Email'},
+    '2026-01-05': {6:'Next week'}
+  }; planDate.value = '2026-01-04'; renderPlanner();`);
+  const legend = app.select('#week-chart-legend');
+  assert.match(legend.innerHTML, /Study &lt;topic&gt;.*2h.*50%/);
+  assert.match(legend.innerHTML, /Email.*2h.*50%/);
+  assert.doesNotMatch(legend.innerHTML, /Outside|Next week/);
+  assert.match(app.select('#week-chart-range').textContent, /2025-12-29 – 2026-01-04/);
+  assert.match(app.select('#plan-chart-legend').innerHTML, /Email.*1h.*100%/);
+  app.run("plans['2026-01-01'][8] = 'Email'; renderPlanner()");
+  assert.match(legend.innerHTML, /Email.*3h.*60%/);
+  app.run("planDate.value = '2026-01-05'; renderPlanner()");
+  assert.match(legend.innerHTML, /Next week.*1h.*100%/);
+  app.run("planDate.value = '2026-02-01'; renderPlanner()");
+  assert.equal(app.select('#week-task-pie').hidden, true);
+  assert.equal(legend.hidden, true);
+  assert.equal(app.select('#week-chart-empty').hidden, false);
+  app.run("planDate.value = ''; renderPlanner()");
+  assert.match(app.select('#week-chart-range').textContent, /Select a date/);
+});

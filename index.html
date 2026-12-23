@@ -36,6 +36,7 @@
               <tr id="plan-tasks"><th scope="row">Task</th></tr>
             </tbody></table>
           </div>
+          <div class="plan-charts">
           <section class="plan-chart" aria-labelledby="plan-chart-title">
             <h3 id="plan-chart-title">Hourly task breakdown</h3>
             <p id="plan-chart-empty" class="dashboard-empty">No tasks entered for this date.</p>
@@ -44,6 +45,16 @@
               <div id="plan-chart-legend" class="task-legend" hidden></div>
             </div>
           </section>
+          <section class="plan-chart" aria-labelledby="week-chart-title">
+            <h3 id="week-chart-title">Weekly task distribution</h3>
+            <p id="week-chart-range" class="plan-chart-range"></p>
+            <p id="week-chart-empty" class="dashboard-empty">No tasks entered for this week.</p>
+            <div class="plan-chart-detail">
+              <div id="week-task-pie" class="task-pie" aria-hidden="true" hidden></div>
+              <div id="week-chart-legend" class="task-legend" hidden></div>
+            </div>
+          </section>
+          </div>
           <datalist id="task-categories"></datalist>
           <details class="planner-categories"><summary>Configure task categories</summary>
             <form id="category-form"><label for="category-name">New category</label><input id="category-name" maxlength="80" placeholder="e.g. Study" required /><button type="submit">Add</button></form>
