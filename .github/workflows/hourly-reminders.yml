@@ -1,0 +1,31 @@
+name: Hourly log reminders
+
+on:
+  schedule:
+    - cron: '0 0,10-23 * * *'
+      timezone: America/New_York
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: splitboard-hourly-reminders
+  cancel-in-progress: false
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Trigger Splitboard reminders
+        env:
+          SPLITBOARD_URL: https://splitboard-v80n.onrender.com
+          REMINDER_RUN_TOKEN: ${{ secrets.REMINDER_RUN_TOKEN }}
+        run: node scripts/trigger-reminders.mjs

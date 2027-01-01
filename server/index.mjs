@@ -3,6 +3,7 @@ import pg from 'pg';
 import { createApp } from './app.mjs';
 import { PostgresStorage } from './storage.mjs';
 import { databaseOptions } from './database.mjs';
+import { createReminders } from './reminders.mjs';
 if(!process.env.DATABASE_URL) throw Error('DATABASE_URL is required');
 const pool=new pg.Pool(databaseOptions(process.env));
 await pool.query('CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, version INTEGER NOT NULL, state TEXT NOT NULL)');
@@ -13,7 +14,8 @@ if(process.env.INITIAL_SESSION_STATE) {
   delete seed.version; delete seed.serverTime;
   await pool.query('INSERT INTO sessions (id,version,state) VALUES ($1,$2,$3) ON CONFLICT (id) DO NOTHING',['personal',version,JSON.stringify(seed)]);
 }
-const app=createApp({db:new PostgresStorage(pool),accessCode:process.env.APP_ACCESS_CODE,healthCheck:()=>pool.query('SELECT 1')});
+const reminders = await createReminders(pool);
+const app=createApp({reminders,reminderRunToken:process.env.REMINDER_RUN_TOKEN,db:new PostgresStorage(pool),accessCode:process.env.APP_ACCESS_CODE,healthCheck:()=>pool.query('SELECT 1')});
 const server=http.createServer(async(req,res)=>{
   try {
     const origin=process.env.RENDER_EXTERNAL_URL || `http://${req.headers.host}`;

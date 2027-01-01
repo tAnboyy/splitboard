@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <title>Splitboard — Multi Stopwatch</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -24,6 +25,15 @@
       </header>
 
       <main>
+        <section class="reminders" aria-labelledby="reminder-heading">
+          <h2 id="reminder-heading">Hourly reminders</h2>
+          <p>Every day, 10 AM through midnight Eastern time. Enable on each phone and desktop to receive reminders with Splitboard closed.</p>
+          <button id="enable-reminders" disabled>Enable on this device</button>
+          <button id="test-reminders" disabled>Send test reminder</button>
+          <button id="disable-reminders" disabled>Disable on this device</button>
+          <p id="reminder-status" role="status">Checking reminder support…</p>
+          <p>On iPhone or iPad, add Splitboard to your Home Screen, open it there, then enable reminders. Delivery depends on notification permissions, connectivity and device settings.</p>
+        </section>
         <section class="planner" aria-labelledby="planner-title">
           <div class="planner-heading">
             <h2 id="planner-title">Daily plan</h2>
@@ -124,5 +134,6 @@
     </div>
     <script src="reporting.js"></script>
     <script src="app.js"></script>
+    <script src="/reminders.js" defer></script>
   </body>
 </html>
