@@ -1,4 +1,13 @@
 (() => {
+  const dialog = document.querySelector('#settings-dialog');
+  const settingsButton = document.querySelector('#settings-toggle');
+  settingsButton.onclick = () => dialog.showModal();
+  document.querySelector('#settings-close').onclick = () => dialog.close();
+  dialog.addEventListener('close', () => settingsButton.focus());
+  dialog.addEventListener('click', event => {
+    const bounds = dialog.getBoundingClientRect();
+    if (event.target === dialog && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) dialog.close();
+  });
   const status = document.querySelector('#reminder-status');
   const enable = document.querySelector('#enable-reminders');
   const disable = document.querySelector('#disable-reminders');

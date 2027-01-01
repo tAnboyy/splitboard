@@ -216,3 +216,13 @@ button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
 .reminders { margin-bottom: 24px; padding: 20px; border: 1px solid var(--border); border-radius: 12px; }
 .reminders p { line-height: 1.6; font-size: 14px; }
 .reminders button { color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 5px; margin: 4px 8px 4px 0; padding: 10px 14px; cursor: pointer; }
+
+#settings-dialog { width: min(640px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 24px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 16px; overflow-y: auto; }
+#settings-dialog::backdrop { background: rgba(0, 0, 0, .65); }
+.settings-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.settings-heading h2 { margin: 0; font-size: 22px; }
+#settings-dialog .reminders { margin: 0; padding: 0; border: 0; }
+#settings-dialog .reminders h2 { font-size: 17px; margin: 0 0 12px; }
+#settings-dialog .reminders p { color: var(--muted); }
+#settings-dialog button:focus-visible, #settings-toggle:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+@media (max-width: 480px) { #settings-dialog { padding: 18px; } #settings-dialog .reminders button { display: block; width: 100%; margin: 10px 0; } }

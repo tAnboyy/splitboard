@@ -18,13 +18,15 @@
           <span>splitboard</span>
         </a>
         <nav class="top-actions" aria-label="Utility navigation">
+          <button class="icon-button" aria-label="Open settings" title="Settings" id="settings-toggle" aria-haspopup="dialog">⚙</button>
           <button class="icon-button" aria-label="Toggle theme" id="theme-toggle">◐</button>
           
           
         </nav>
       </header>
 
-      <main>
+      <dialog id="settings-dialog" aria-labelledby="settings-title">
+        <div class="settings-heading"><h2 id="settings-title">Settings</h2><button class="icon-button" id="settings-close" aria-label="Close settings">×</button></div>
         <section class="reminders" aria-labelledby="reminder-heading">
           <h2 id="reminder-heading">Hourly reminders</h2>
           <p>Every day, 10 AM through midnight Eastern time. Enable on each phone and desktop to receive reminders with Splitboard closed.</p>
@@ -34,6 +36,8 @@
           <p id="reminder-status" role="status">Checking reminder support…</p>
           <p>On iPhone or iPad, add Splitboard to your Home Screen, open it there, then enable reminders. Delivery depends on notification permissions, connectivity and device settings.</p>
         </section>
+      </dialog>
+      <main>
         <section class="planner" aria-labelledby="planner-title">
           <div class="planner-heading">
             <h2 id="planner-title">Daily plan</h2>
